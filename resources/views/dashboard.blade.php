@@ -34,7 +34,6 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
             <div class="topbar-divider"></div>
             <div class="breadcrumb"><span>Overzicht</span><span class="breadcrumb-slash">/</span><strong>Dashboard</strong><span class="breadcrumb-slash">/</span><strong> <x-nav-link href="/Upload" :active="request()->is('Upload')">Upload</x-nav-link></strong></div>
             <div class="topbar-actions">
-                <span class="connection-status"><span></span> Voorbeeldweergave</span>
                 <div class="topbar-divider topbar-divider-small"></div>
                 <div class="user-menu">
                     <span class="user-avatar">{{ mb_substr(Auth::user()->name, 0, 1) }}</span>
@@ -167,7 +166,7 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
                     </div>
 
                     <div class="map-footer">
-                        <div class="map-footer-right"><span class="status-dot"></span> Netwerkstatus <span class="footer-divider"></span> <time>{{ now()->locale('nl')->translatedFormat('H:i · l j F Y') }}</time></div>
+        
                     </div>
                 </section>
             </div>

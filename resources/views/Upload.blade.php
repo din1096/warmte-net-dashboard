@@ -33,7 +33,6 @@
             </div>
 
             <div class="topbar-actions">
-                <span class="connection-status"><span></span> Voorbeeldweergave</span>
                 <div class="topbar-divider topbar-divider-small"></div>
                 <div class="user-menu">
                     <span class="user-avatar">{{ mb_substr(Auth::user()->name, 0, 1) }}</span>
