@@ -1480,3 +1480,87 @@ aside .panel {
     margin-left: auto;
     font: 600 13px ui-monospace,Menlo,monospace;
 }
+
+/* ---- Warmtenet op de Leaflet-kaart ---- */
+.network-popup {
+    min-width: 220px;
+    font-size: 12px;
+}
+
+.network-popup-type {
+    display: block;
+    color: #e9954c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.network-popup strong {
+    display: block;
+    margin: 2px 0;
+    font-size: 14px;
+}
+
+.network-popup small {
+    display: block;
+    margin-bottom: 6px;
+    color: #64748b;
+}
+
+.network-popup table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.network-popup th,
+.network-popup td {
+    padding: 3px 0;
+    border-top: 1px solid #eef2f6;
+    vertical-align: top;
+}
+
+.network-popup th {
+    padding-right: 12px;
+    color: #64748b;
+    font-weight: 500;
+    text-align: left;
+}
+
+.network-popup td {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.network-legend {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .12);
+    color: #334155;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.network-legend strong {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.network-legend i {
+    display: inline-block;
+    width: 18px;
+    height: 4px;
+    margin-right: 6px;
+    border-radius: 2px;
+    vertical-align: middle;
+}
+
+.network-legend i.dot {
+    width: 9px;
+    height: 9px;
+    margin-right: 6px;
+    border: 1.5px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, .2);
+}
