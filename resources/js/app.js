@@ -112,18 +112,28 @@ Alpine.data('energyMap', () => {
 	zoom: 1, // gebruikt door de (verborgen) schematische kaart in dashboard.blade.php
 
 	init() {
-		map = L.map(this.$refs.map, { zoomControl: false }).setView([51.7982559, 4.6795546], 16);
-		map.createPane('leerpark');
-		map.getPane('leerpark').style.zIndex = '650';
+		const bounds = [
+		[51.7900, 4.6650], // Zuidwest (linksonder)
+		[51.8060, 4.6950]  // Noordoost (rechtsboven)
+	];
+	map = L.map(this.$refs.map, {
+		zoomControl: false,
+		maxBounds: bounds,
+		minZoom: 14, // <-- Pas aan naar jouw minimale zoomniveau
+		maxZoom: 19  // <-- Pas aan naar jouw maximale zoomniveau
+	}).setView([51.7982559, 4.6795546], 16);
+	map.createPane('leerpark');
+	map.getPane('leerpark').style.zIndex = '650';
 
-		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-			maxZoom: 19,
-			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a>',
-		}).addTo(map);
+	L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+		maxZoom: 19,	
+		attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a>',
+	}).addTo(map);
 
-		this.$nextTick(() => map.invalidateSize());
-		this.loadNetwork();
-	},
+	this.$nextTick(() => map.invalidateSize());
+	this.loadNetwork();
+},
+
 
 	/** Haal het geïmporteerde warmtenet op en teken leidingen en knooppunten. */
 	async loadNetwork() {
