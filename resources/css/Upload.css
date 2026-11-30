@@ -19,7 +19,7 @@
     padding: 30px;
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    max-width: 400px;
+    max-width: 560px;
     width: 100%;
     text-align: center;
 }
@@ -101,3 +101,115 @@
 .submit-btn:hover {
     background-color: #484a4b;
 }
+
+/* ---- Upload in stukjes: uitleg, voortgang en geschiedenis ---- */
+.upload-intro {
+    margin: -8px 0 20px;
+    color: #64748b;
+    font-size: .9rem;
+    line-height: 1.45;
+}
+
+.submit-btn:disabled {
+    background-color: #94a3b8;
+    cursor: wait;
+}
+
+.upload-list,
+.upload-history {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    text-align: left;
+}
+
+.upload-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid #eef2f6;
+    font-size: .85rem;
+}
+
+.upload-row-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.upload-row-name,
+.upload-history-name {
+    overflow: hidden;
+    color: #333;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    /* Bestandsnamen verschillen alleen aan het einde (_001, _002): kap het begin af */
+    direction: rtl;
+    text-align: left;
+}
+
+.upload-row-status {
+    flex-shrink: 0;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+}
+
+.upload-bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #eef2f6;
+}
+
+.upload-bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #e9954c;
+    transition: width .3s ease;
+}
+
+.upload-row-done .upload-bar span { background: #2e7d32; }
+.upload-row-done .upload-row-status { color: #2e7d32; }
+.upload-row-failed .upload-bar span { background: #c62828; }
+.upload-row-failed .upload-row-status { color: #c62828; }
+
+#upload-done {
+    margin-top: 20px;
+}
+
+#upload-done a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.upload-history-title {
+    margin: 28px 0 0;
+    color: #333;
+    font-size: .95rem;
+    text-align: left;
+}
+
+.upload-history li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eef2f6;
+    font-size: .8rem;
+}
+
+.upload-history-rows {
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+}
+
+.upload-status {
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #eef2f6;
+    color: #64748b;
+}
+
+.upload-status-done { background: #e8f5e9; color: #2e7d32; }
+.upload-status-failed { background: #ffebee; color: #c62828; }

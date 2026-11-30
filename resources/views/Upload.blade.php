@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Upload CSV · {{ config('app.name', 'Warmtenet') }}</title>
-    <link rel="stylesheet" href="../css/app.css">
-    <link rel="stylesheet" href="../css/upload.css">
     @vite(['resources/css/app.css', 'resources/css/Upload.css'])
 </head>
 <body class="energy-dashboard">
@@ -49,21 +47,149 @@
 
         <main class="upload-main">
             <div class="upload-container">
-                <h2>Upload CSV to Database</h2>
-                <form action="{{ route('csv.import') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
+                <h2>Netwerkdata uploaden</h2>
+                <p class="upload-intro">Kies de TERMIS/Enertrans CSV-bestanden. Je mag ze allemaal tegelijk selecteren. Na het verwerken staan de leidingen en knooppunten op de kaart.</p>
 
+                <form id="upload-form">
                     <label for="csv_file" class="csv-upload-label">
-                        <img src="{{ asset('images/upload.png') }}" alt="Kies CSV bestand" class="upload-icon" />
-                        <span id="file-text">Kies CSV bestand</span>
+                        <img src="{{ asset('images/Upload.png') }}" alt="" class="upload-icon" />
+                        <span id="file-text">Kies CSV-bestanden</span>
                     </label>
+                    <input type="file" name="csv_file" id="csv_file" accept=".csv" multiple required>
 
-                    <input type="file" name="csv_file" id="csv_file" accept=".csv" required onchange="document.getElementById('file-text').innerText = this.files[0] ? this.files[0].name : 'Kies CSV bestand'">
-
-                    <button type="submit" class="submit-btn">Upload and Import</button>
+                    <button type="submit" class="submit-btn" id="upload-button">Uploaden en verwerken</button>
                 </form>
+
+                <ul class="upload-list" id="upload-list" aria-live="polite"></ul>
+
+                <div class="msg-success" id="upload-done" hidden>
+                    Klaar! <a href="{{ route('dashboard') }}">Bekijk het netwerk op de kaart &rarr;</a>
+                </div>
+
+                @if ($imports->isNotEmpty())
+                    <h3 class="upload-history-title">Eerder geïmporteerd</h3>
+                    <ul class="upload-history">
+                        @foreach ($imports as $import)
+                            <li>
+                                <span class="upload-history-name" title="{{ $import->filename }}"><bdi dir="ltr">{{ $import->filename }}</bdi></span>
+                                <span class="upload-status upload-status-{{ $import->status }}">{{ $import->status }}</span>
+                                <span class="upload-history-rows">{{ number_format($import->rows_imported, 0, ',', '.') }} meetwaarden</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         </main>
     </div>
+
+    <script>
+    (() => {
+        const CHUNK = 4 * 1024 * 1024; // 4 MB per blok, onder de PHP-limiet (post_max_size = 8 MB)
+        const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const input = document.getElementById('csv_file');
+        const form = document.getElementById('upload-form');
+        const button = document.getElementById('upload-button');
+        const list = document.getElementById('upload-list');
+        const done = document.getElementById('upload-done');
+        const base = @json(url('/imports'));
+
+        input.addEventListener('change', () => {
+            const n = input.files.length;
+            document.getElementById('file-text').innerText =
+                n === 0 ? 'Kies CSV-bestanden' : (n === 1 ? input.files[0].name : n + ' bestanden gekozen');
+        });
+
+        async function post(url, options = {}) {
+            const res = await fetch(url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                ...options,
+                headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', ...(options.headers || {}) },
+            });
+            const data = await res.json().catch(() => ({}));
+            // 409 bij een blok = "ga verder vanaf bytes_received", dat lost de lus zelf op
+            if (!res.ok && res.status !== 409) {
+                throw new Error(data.message || ('serverfout ' + res.status));
+            }
+            return data;
+        }
+
+        function addRow(file) {
+            const li = document.createElement('li');
+            li.innerHTML = '<div class="upload-row-head"><span class="upload-row-name"><bdi dir="ltr"></bdi></span><span class="upload-row-status">wachten</span></div>'
+                + '<div class="upload-bar"><span></span></div>';
+            li.querySelector('.upload-row-name bdi').textContent = file.name;
+            li.querySelector('.upload-row-name').title = file.name;
+            list.appendChild(li);
+            return (status, fraction, cls = '') => {
+                li.querySelector('.upload-row-status').textContent = status;
+                li.querySelector('.upload-bar span').style.width = Math.round(fraction * 100) + '%';
+                li.className = cls;
+            };
+        }
+
+        const nl = n => n.toLocaleString('nl-NL');
+
+        async function importFile(file, show) {
+            show('starten…', 0);
+            let state = await post(base, {
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filename: file.name, size: file.size }),
+            });
+
+            // 1. Uploaden in blokken van 4 MB
+            while (state.bytes_received < file.size) {
+                const offset = state.bytes_received;
+                state = await post(`${base}/${state.id}/chunk?offset=${offset}`, {
+                    headers: { 'Content-Type': 'application/octet-stream' },
+                    body: file.slice(offset, offset + CHUNK),
+                });
+                show('uploaden ' + Math.round(100 * state.bytes_received / file.size) + '%', 0.5 * state.bytes_received / file.size);
+            }
+
+            // 2. Verwerken, telkens ~10 seconden per aanroep
+            while (state.status !== 'done') {
+                state = await post(`${base}/${state.id}/process`);
+                if (state.status === 'failed') {
+                    throw new Error(state.error || 'verwerken mislukt');
+                }
+                show('verwerken ' + Math.round(100 * state.bytes_processed / state.size) + '% · ' + nl(state.rows_imported) + ' meetwaarden',
+                    0.5 + 0.5 * state.bytes_processed / state.size);
+            }
+
+            show('klaar · ' + nl(state.rows_imported) + ' meetwaarden', 1, 'upload-row-done');
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            // Op naam sorteren: het bestand met de kopregel (zonder _001) gaat eerst
+            const files = [...input.files].sort((a, b) => a.name.localeCompare(b.name));
+            if (!files.length) return;
+
+            button.disabled = input.disabled = true;
+            done.hidden = true;
+            list.innerHTML = '';
+            const rows = files.map(addRow);
+            let ok = 0;
+
+            for (let i = 0; i < files.length; i++) {
+                try {
+                    await importFile(files[i], rows[i]);
+                    ok++;
+                } catch (err) {
+                    rows[i]('mislukt: ' + err.message, 1, 'upload-row-failed');
+                }
+            }
+
+            button.disabled = input.disabled = false;
+            done.hidden = ok === 0;
+        });
+
+        // Waarschuwen als je de pagina sluit tijdens het uploaden
+        window.addEventListener('beforeunload', (e) => {
+            if (button.disabled) { e.preventDefault(); e.returnValue = ''; }
+        });
+    })();
+    </script>
 </body>
 </html>
