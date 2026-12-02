@@ -1,7 +1,7 @@
 <?php
 $bars = [10,20,40,10,15,5,5,5,5,5,5,5,5,7,8,9,10,11,25,50,40,30,20,10];
 $parts = [45, 30, 15, 10];
-$names = ['Geothermal', 'Residual heat', 'Biomass', 'Gas boiler'];
+$names = ['Geothermisch', 'Restwarmte', 'Biomassa', 'Gasboiler'];
 $colors = ['#2de390', '#19d3e6', '#ffb020', '#ff6a1a'];
 $acc = 0; $stops = [];
 foreach ($parts as $i => $p) {$stops[] = $colors[$i] . ' ' . $acc . '% ' . ($acc += $p) . '%';}
@@ -54,14 +54,14 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
             <div class="dashboard-grid">
                 <aside class="info-column" aria-label="Netwerkinformatie">
                     <div class="panel">
-                        <div class="mono">Generated heat</div>
+                        <div class="mono">Opgewekte Warmte</div>
                         <div class="chart">
                             <?php foreach ($bars as $i => $h) echo '<span class="' . ($i > 14 ? 'f' : '') . '" style="height:' . $h . '%"></span>'; ?>
                         </div>
                         <div class="mono" style="display:flex; justify-content:space-between; margin-top:8px"><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
                     </div>
                     <div class="panel">
-                        <div class="mono">Heat distribution</div>
+                        <div class="mono">Warmteverdeling</div>
                         <div class="circle" style="background:conic-gradient(<?= implode(',', $stops) ?>)"></div>
                         <div class="dist">
                             <?php foreach ($parts as $i => $p): ?>
