@@ -19,6 +19,7 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
+        "ag-charts-community": "^14.3.0",
         "leaflet": "^1.9.4"
     }
 }

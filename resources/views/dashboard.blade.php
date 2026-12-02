@@ -1,12 +1,3 @@
-<?php
-$bars = [10,20,40,10,15,5,5,5,5,5,5,5,5,7,8,9,10,11,25,50,40,30,20,10];
-$parts = [45, 30, 15, 10];
-$names = ['Geothermal', 'Residual heat', 'Biomass', 'Gas boiler'];
-$colors = ['#2de390', '#19d3e6', '#ffb020', '#ff6a1a'];
-$acc = 0; $stops = [];
-foreach ($parts as $i => $p) {$stops[] = $colors[$i] . ' ' . $acc . '% ' . ($acc += $p) . '%';}
-$now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
-?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -14,7 +5,8 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Energie dashboard · {{ config('app.name', 'Warmtenet') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/Grafiek.js'])
+    <script src="https://cdn.jsdelivr.net/npm/ag-charts-community/dist/umd/ag-charts-community.js"></script>
 </head>
 <body class="energy-dashboard" x-data="{ activeLayer: 'warmte', selectedPoint: 'centrale' }">
     <div class="dashboard-shell">
@@ -50,29 +42,16 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
         </header>
 
         <main class="dashboard-main">
-
             <div class="dashboard-grid">
                 <aside class="info-column" aria-label="Netwerkinformatie">
-                    <div class="panel">
-                        <div class="mono">Generated heat</div>
-                        <div class="chart">
-                            <?php foreach ($bars as $i => $h) echo '<span class="' . ($i > 14 ? 'f' : '') . '" style="height:' . $h . '%"></span>'; ?>
-                        </div>
-                        <div class="mono" style="display:flex; justify-content:space-between; margin-top:8px"><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
-                    </div>
-                    <div class="panel">
-                        <div class="mono">Heat distribution</div>
-                        <div class="circle" style="background:conic-gradient(<?= implode(',', $stops) ?>)"></div>
-                        <div class="dist">
-                            <?php foreach ($parts as $i => $p): ?>
-                                <div class="row">
-                                    <i style="background:<?= $colors[$i] ?>"></i>
-                                    <span><?= $names[$i] ?></span>
-                                    <span class="pct"><?= $p ?>%</span>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
+                     <body>
+                        <div id="myChart" style="width: 100%; height: 480px;"></div>
+                        <script src="resources/js/Grafiek.js"></script>
+                        <script
+                            src="https://cdn.jsdelivr.net/npm/ag-charts-community@14.3.0/dist/umd/ag-charts-community.js?t=1796120872553"
+                            crossorigin="anonymous">
+                        </script>
+                    </body>
                 </aside>
 
                 <section class="map-card" aria-label="Kaart van het energienetwerk">
