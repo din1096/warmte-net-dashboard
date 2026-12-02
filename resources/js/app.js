@@ -113,14 +113,14 @@ Alpine.data('energyMap', () => {
 
 	init() {
 		const bounds = [
-		[51.7900, 4.6650], // Zuidwest (linksonder)
-		[51.8060, 4.6950]  // Noordoost (rechtsboven)
+		[51.7800, 4.650],
+		[51.8060, 4.6950]
 	];
 	map = L.map(this.$refs.map, {
 		zoomControl: false,
 		maxBounds: bounds,
-		minZoom: 14, // <-- Pas aan naar jouw minimale zoomniveau
-		maxZoom: 19  // <-- Pas aan naar jouw maximale zoomniveau
+		minZoom: 14, // <-- Pas aan naar jouw minimale zoomniveau	
+		maxZoom: 23  // <-- Pas aan naar jouw maximale zoomniveau
 	}).setView([51.7982559, 4.6795546], 16);
 	map.createPane('leerpark');
 	map.getPane('leerpark').style.zIndex = '650';
