@@ -15,6 +15,111 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Energie dashboard · {{ config('app.name', 'Warmtenet') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        .dashboard-shell .dashboard-grid {
+            display: block;
+            position: relative;
+            height: calc(100vh - 110px); /* adjust to your topbar and margins */
+            min-height: 520px;
+        }
+        .dashboard-grid .map-card {
+            position: relative;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .heat-drawer {
+            position: absolute;
+            inset: 0 auto 0 0;
+            z-index: 10;
+            max-width: calc(100% - 28px);
+            container-type: inline-size;
+            transition: width .35s ease;
+        }
+        .heat-drawer.is-dragging { transition: none; }
+        .dashboard-grid .heat-drawer .info-column {
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-content: start;
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
+            height: 100%;
+            margin: 0;
+            padding: 12px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: #f4f6f2;
+        }
+        .dashboard-grid .heat-drawer.is-closed .info-column {
+            visibility: hidden;
+            padding-inline: 0;
+        }
+        .drawer-handle {
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 72px;
+            border: 0;
+            border-radius: 0 10px 10px 0;
+            background: #fff;
+            box-shadow: 4px 0 10px rgb(0 0 0 / .15);
+            font-size: 22px;
+            cursor: ew-resize;
+            touch-action: none;
+        }
+        @container (min-width: 650px) {
+            .dashboard-grid .heat-drawer .info-column { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+            .dashboard-grid .heat-drawer .info-column > .panel { grid-row: 1; }
+            .dashboard-grid .heat-drawer .chart { height: 360px; }
+        }
+    </style>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('heatDrawer', () => ({
+                width: 320,
+                dragging: false,
+                moved: false,
+                startX: 0,
+                startWidth: 0,
+
+                maxWidth() {
+                    return this.$root.clientWidth - 28;
+                },
+                start(e) {
+                    this.dragging = true;
+                    this.moved = false;
+                    this.startX = e.clientX;
+                    this.startWidth = this.width;
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                },
+                move(e) {
+                    if (!this.dragging) return;
+                    const dx = e.clientX - this.startX;
+                    if (Math.abs(dx) > 4) this.moved = true;
+                    if (this.moved) {
+                        this.width = Math.max(0, Math.min(this.startWidth + dx, this.maxWidth()));
+                    }
+                },
+                end() {
+                    if (!this.dragging) return;
+                    this.dragging = false;
+                    if (!this.moved) return;
+                    if (this.width < 150) this.width = 0;
+                    else if (this.width > this.maxWidth() * 0.8) this.width = this.maxWidth();
+                },
+                toggle() {
+                    if (this.moved) { this.moved = false; return; }
+                    this.width = this.width > 0 ? 0 : this.maxWidth();
+                },
+            }));
+        });
+    </script>
 </head>
 <body class="energy-dashboard" x-data="{ activeLayer: 'warmte', selectedPoint: 'centrale' }">
     <div class="dashboard-shell">
@@ -29,7 +134,6 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
                 </span>
                 <span class="brand-copy"><strong>Warmte<span>Net</span></strong><small>ENERGIEBEHEER</small></span>
             </a>
-            
 
             <div class="topbar-divider"></div>
             <div class="breadcrumb"><span>Overzicht</span><span class="breadcrumb-slash">/</span><strong>Dashboard</strong><span class="breadcrumb-slash">/</span><strong> <x-nav-link href="/Upload" :active="request()->is('Upload')">Upload</x-nav-link></strong></div>
@@ -51,29 +155,47 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
 
         <main class="dashboard-main">
 
-            <div class="dashboard-grid">
-                <aside class="info-column" aria-label="Netwerkinformatie">
-                    <div class="panel">
-                        <div class="mono">Generated heat</div>
-                        <div class="chart">
-                            <?php foreach ($bars as $i => $h) echo '<span class="' . ($i > 14 ? 'f' : '') . '" style="height:' . $h . '%"></span>'; ?>
+            <div class="dashboard-grid" x-data="heatDrawer">
+                <div class="heat-drawer"
+                     :class="{ 'is-closed': width === 0, 'is-dragging': dragging }"
+                     :style="{ width: width + 'px' }">
+
+                    <aside id="info-drawer" class="info-column" aria-label="Netwerkinformatie">
+                        <div class="panel">
+                            <div class="mono">Generated heat</div>
+                            <div class="chart">
+                                <?php foreach ($bars as $i => $h) echo '<span class="' . ($i > 14 ? 'f' : '') . '" style="height:' . $h . '%"></span>'; ?>
+                            </div>
+                            <div class="mono" style="display:flex; justify-content:space-between; margin-top:8px"><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
                         </div>
-                        <div class="mono" style="display:flex; justify-content:space-between; margin-top:8px"><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
-                    </div>
-                    <div class="panel">
-                        <div class="mono">Heat distribution</div>
-                        <div class="circle" style="background:conic-gradient(<?= implode(',', $stops) ?>)"></div>
-                        <div class="dist">
-                            <?php foreach ($parts as $i => $p): ?>
-                                <div class="row">
-                                    <i style="background:<?= $colors[$i] ?>"></i>
-                                    <span><?= $names[$i] ?></span>
-                                    <span class="pct"><?= $p ?>%</span>
-                                </div>
-                            <?php endforeach; ?>
+                        <div class="panel">
+                            <div class="mono">Heat distribution</div>
+                            <div class="circle" style="background:conic-gradient(<?= implode(',', $stops) ?>)"></div>
+                            <div class="dist">
+                                <?php foreach ($parts as $i => $p): ?>
+                                    <div class="row">
+                                        <i style="background:<?= $colors[$i] ?>"></i>
+                                        <span><?= $names[$i] ?></span>
+                                        <span class="pct"><?= $p ?>%</span>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
-                    </div>
-                </aside>
+                    </aside>
+
+                    <button type="button"
+                            class="drawer-handle"
+                            aria-controls="info-drawer"
+                            :aria-expanded="width > 0"
+                            :aria-label="width > 0 ? 'Paneel sluiten' : 'Paneel openen'"
+                            @pointerdown="start($event)"
+                            @pointermove="move($event)"
+                            @pointerup="end()"
+                            @pointercancel="end()"
+                            @click="toggle()">
+                        <span x-text="width > 0 ? '‹' : '›'">‹</span>
+                    </button>
+                </div>
 
                 <section class="map-card" aria-label="Kaart van het energienetwerk">
                     <div class="map-canvas" x-data="energyMap">
