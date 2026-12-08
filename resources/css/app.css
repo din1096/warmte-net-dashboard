@@ -250,19 +250,61 @@
     height: 17px;
     color: #83938a;
 }
-
 .dashboard-grid {
     display: grid;
-    grid-template-columns: minmax(250px, .52fr) minmax(0, 2.45fr);
+    grid-template-columns: minmax(0, var(--sidebar, 320px)) 12px minmax(0, 1fr);
     align-items: stretch;
-    gap: 19px;
+    gap: 0;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
 }
-
 .info-column {
     display: flex;
     min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     flex-direction: column;
     gap: 18px;
+}
+
+.info-column > .panel {
+    max-width: 320px;
+}
+
+.split-gutter {
+    position: relative;
+    z-index: 20;
+    width: 12px;
+    min-width: 12px;
+    cursor: col-resize;
+    touch-action: none;
+    background: transparent;
+}
+
+.split-gutter::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5px;
+    width: 2px;
+    border-radius: 2px;
+    background: #d7e0d9;
+}
+
+.split-gutter:hover::after,
+.dashboard-grid.is-resizing .split-gutter::after {
+    background: #3ca878;
+}
+
+.dashboard-grid.is-resizing {
+    user-select: none;
+}
+
+.dashboard-grid.is-resizing .map-card {
+    pointer-events: none;
 }
 
 .info-card,
@@ -617,14 +659,17 @@
 
 .map-card {
     display: flex;
-    min-height: 900px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     flex-direction: column;
 }
 
 .map-canvas {
     position: relative;
     flex: 1;
-    min-height: 840px;
+    min-width: 0;
+    min-height: 0;
     overflow: hidden;
     isolation: isolate;
     background: #edf1e9;
@@ -1110,8 +1155,7 @@
     }
 
     .dashboard-grid {
-        grid-template-columns: minmax(250px, .65fr) minmax(0, 1.75fr);
-        gap: 14px;
+        grid-template-columns: minmax(0, var(--sidebar, 320px)) 12px minmax(0, 1fr);
     }
 
     .info-column {
@@ -1176,10 +1220,17 @@
         gap: 15px;
     }
 
+    .split-gutter {
+        display: none;
+    }
+
     .info-column {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: stretch;
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        flex-direction: column;
+        gap: 18px;
     }
 
     .info-card {

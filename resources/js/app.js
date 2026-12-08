@@ -130,9 +130,23 @@ Alpine.data('energyMap', () => {
 		attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a>',
 	}).addTo(map);
 
-	this.$nextTick(() => map.invalidateSize());
+	this.$nextTick(() => {
+		map.invalidateSize({ animate: false });
+		const el = this.$refs.map;
+		if (!el || typeof ResizeObserver === 'undefined') return;
+		this._ro = new ResizeObserver(() => {
+			requestAnimationFrame(() => map?.invalidateSize({ animate: false }));
+		});
+		this._ro.observe(el);
+	});
 	this.loadNetwork();
 },
+
+	destroy() {
+		this._ro?.disconnect();
+		map?.remove();
+		map = null;
+	},
 
 
 	/** Haal het geïmporteerde warmtenet op en teken leidingen en knooppunten. */
@@ -223,5 +237,50 @@ Alpine.data('energyMap', () => {
 	},
 };
 });
+
+
+Alpine.data('dashboardSplit', () => ({
+    sidebar: 320,
+    dragging: false,
+    startX: 0,
+    startSidebar: 0,
+    gutterWidth: 0,
+    pointerId: null,
+
+    start(event) {
+        if (event.button !== 0) return;
+
+        event.preventDefault();
+
+        const gutterRect = event.currentTarget.getBoundingClientRect();
+        this.pointerId = event.pointerId;
+        this.startX = event.clientX;
+        this.startSidebar = this.sidebar;
+        this.gutterWidth = gutterRect.width;
+        this.dragging = false;
+        event.currentTarget.setPointerCapture(event.pointerId);
+    },
+
+    move(event) {
+        if (this.pointerId === null || event.pointerId !== this.pointerId) return;
+
+        const difference = event.clientX - this.startX;
+        if (!this.dragging && Math.abs(difference) < 4) return;
+
+        this.dragging = true;
+        const rect = this.$el.getBoundingClientRect();
+        this.sidebar = Math.max(0, Math.min(
+            rect.width - this.gutterWidth,
+            this.startSidebar + difference
+        ));
+    },
+
+    stop(event) {
+        if (event.pointerId !== this.pointerId) return;
+
+        this.dragging = false;
+        this.pointerId = null;
+    },
+}));
 
 Alpine.start();

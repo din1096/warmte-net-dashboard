@@ -50,7 +50,15 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
 
         <main class="dashboard-main">
 
-            <div class="dashboard-grid">
+            <div
+                class="dashboard-grid"
+                x-data="dashboardSplit"
+                :class="{ 'is-resizing': dragging }"
+                :style="{ '--sidebar': sidebar + 'px' }"
+                @pointermove.window="move"
+                @pointerup.window="stop"
+                @pointercancel.window="stop"
+            >
                 <aside class="info-column" aria-label="Netwerkinformatie">
                     <div class="panel">
                         <div class="mono">Generated heat</div>
@@ -73,6 +81,14 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
                         </div>
                     </div>
                 </aside>
+
+                <div
+                    class="split-gutter"
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="Breedte van grafieken en kaart"
+                    @pointerdown="start"
+                ></div>
 
                 <section class="map-card" aria-label="Kaart van het energienetwerk">
                     <div class="map-canvas" x-data="energyMap">
