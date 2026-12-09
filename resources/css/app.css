@@ -1564,63 +1564,66 @@ aside .panel {
     border-radius: 50%;
     box-shadow: 0 0 0 1px rgba(15, 23, 42, .2);
 }
- .dashboard-shell .dashboard-grid {
-            display: block;
-            position: relative;
-            height: calc(100vh - 110px); /* adjust to your topbar and margins */
-            min-height: 520px;
-        }
-        .dashboard-grid .map-card {
-            position: relative;
-            z-index: 0;
-            width: 100%;
-            height: 100%;
-        }
-        .heat-drawer {
-            position: absolute;
-            inset: 0 auto 0 0;
-            z-index: 10;
-            max-width: calc(100% - 28px);
-            container-type: inline-size;
-            transition: width .35s ease;
-        }
-        .heat-drawer.is-dragging { transition: none; }
-        .dashboard-grid .heat-drawer .info-column {
-            box-sizing: border-box;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            align-content: start;
-            gap: 12px;
-            width: 100%;
-            min-width: 0;
-            height: 100%;
-            margin: 0;
-            padding: 12px;
-            overflow-x: hidden;
-            overflow-y: auto;
-            background: #f4f6f2;
-        }
-        .dashboard-grid .heat-drawer.is-closed .info-column {
-            visibility: hidden;
-            padding-inline: 0;
-        }
-        .drawer-handle {
-            position: absolute;
-            top: 50%;
-            left: 100%;
-            transform: translateY(-50%);
-            width: 28px;
-            height: 72px;
-            border: 0;
-            border-radius: 0 10px 10px 0;
-            background: #fff;
-            box-shadow: 4px 0 10px rgb(0 0 0 / .15);
-            font-size: 22px;
-            cursor: ew-resize;
-            touch-action: none;
-        }
-        @container (min-width: 650px) {
-            .dashboard-grid .heat-drawer .info-column { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-            .dashboard-grid .heat-drawer .info-column > .panel { grid-row: 1; }
-            .dashboard-grid .heat-drawer .chart { height: 360px; }
-        }
+
+
+
+.dashboard-shell .dashboard-grid {
+    display: block;
+    position: relative;
+    height: calc(100vh - 110px); /* adjust to your topbar and margins */
+    min-height: 520px;
+}
+.dashboard-grid .map-card {
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+}
+.heat-drawer {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 10;
+    max-width: calc(100% - 28px);
+    container-type: inline-size;
+    transition: width .35s ease;
+}
+.heat-drawer.is-dragging { transition: none; }
+.dashboard-grid .heat-drawer .info-column {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #f4f6f2;
+}
+.dashboard-grid .heat-drawer.is-closed .info-column {
+    visibility: hidden;
+    padding-inline: 0;
+}
+.drawer-handle {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 72px;
+    border: 0;
+    border-radius: 0 10px 10px 0;
+    background: #fff;
+    box-shadow: 4px 0 10px rgb(0 0 0 / .15);
+    font-size: 22px;
+    cursor: ew-resize;
+    touch-action: none;
+}
+@container (min-width: 650px) {
+    .dashboard-grid .heat-drawer .info-column { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .dashboard-grid .heat-drawer .info-column > .panel { grid-row: 1; }
+    .dashboard-grid .heat-drawer .chart { height: 360px; }
+}
