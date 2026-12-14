@@ -1542,6 +1542,23 @@ aside .panel {
     line-height: 1.6;
 }
 
+.energy-dashboard .leaflet-control-zoom.leaflet-bar {
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .16);
+}
+
+.energy-dashboard .leaflet-control-zoom a {
+    color: #334155;
+    background: #fff;
+}
+
+.energy-dashboard .leaflet-control-zoom a:hover {
+    color: #3c785c;
+    background: #f0f6f1;
+}
+
 .network-legend strong {
     display: block;
     margin-bottom: 2px;
@@ -1583,7 +1600,7 @@ aside .panel {
     position: absolute;
     inset: 0 auto 0 0;
     z-index: 10;
-    max-width: calc(100% - 28px);
+    max-width: 100%;
     container-type: inline-size;
     transition: width .35s ease;
 }
@@ -1621,6 +1638,10 @@ aside .panel {
     font-size: 22px;
     cursor: ew-resize;
     touch-action: none;
+}
+.heat-drawer.is-expanded .drawer-handle {
+    right: 0;
+    left: auto;
 }
 @container (min-width: 650px) {
     .dashboard-grid .heat-drawer .info-column { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }

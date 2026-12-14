@@ -53,7 +53,7 @@ $now = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
 
             <div class="dashboard-grid" x-data="heatDrawer">
                 <div class="heat-drawer"
-                     :class="{ 'is-closed': width === 0, 'is-dragging': dragging }"
+                     :class="{ 'is-closed': width === 0, 'is-dragging': dragging, 'is-expanded': width >= maxWidth() }"
                      :style="{ width: width + 'px' }">
 
                     <aside id="info-drawer" class="info-column" aria-label="Netwerkinformatie">

@@ -14,7 +14,7 @@ Alpine.data('heatDrawer', () => ({
 	startWidth: 0,
 
 	maxWidth() {
-		return this.$root.clientWidth - 28;
+		return this.$root.clientWidth;
 	},
 	start(e) {
 		this.dragging = true;
@@ -160,6 +160,11 @@ Alpine.data('energyMap', () => {
 		minZoom: 14, // <-- Pas aan naar jouw minimale zoomniveau	
 		maxZoom: 23  // <-- Pas aan naar jouw maximale zoomniveau
 	}).setView([51.7982559, 4.6795546], 16);
+	L.control.zoom({
+		position: 'topright',
+		zoomInTitle: 'Inzoomen',
+		zoomOutTitle: 'Uitzoomen',
+	}).addTo(map);
 	map.createPane('leerpark');
 	map.getPane('leerpark').style.zIndex = '650';
 
