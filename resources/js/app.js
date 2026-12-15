@@ -6,6 +6,44 @@ import 'leaflet/dist/leaflet.css';
 
 window.Alpine = Alpine;
 
+Alpine.data('heatDrawer', () => ({
+	width: 320,
+	dragging: false,
+	moved: false,
+	startX: 0,
+	startWidth: 0,
+
+	maxWidth() {
+		return this.$root.clientWidth;
+	},
+	start(e) {
+		this.dragging = true;
+		this.moved = false;
+		this.startX = e.clientX;
+		this.startWidth = this.width;
+		e.currentTarget.setPointerCapture(e.pointerId);
+	},
+	move(e) {
+		if (!this.dragging) return;
+		const dx = e.clientX - this.startX;
+		if (Math.abs(dx) > 4) this.moved = true;
+		if (this.moved) {
+			this.width = Math.max(0, Math.min(this.startWidth + dx, this.maxWidth()));
+		}
+	},
+	end() {
+		if (!this.dragging) return;
+		this.dragging = false;
+		if (!this.moved) return;
+		if (this.width < 150) this.width = 0;
+		else if (this.width > this.maxWidth() * 0.8) this.width = this.maxWidth();
+	},
+	toggle() {
+		if (this.moved) { this.moved = false; return; }
+		this.width = this.width > 0 ? 0 : this.maxWidth();
+	},
+}));
+
 // ---- Warmtenet-kaart: stijlen en hulpfuncties ----
 
 const TYPE_LABEL = {
@@ -122,6 +160,11 @@ Alpine.data('energyMap', () => {
 		minZoom: 14, // <-- Pas aan naar jouw minimale zoomniveau	
 		maxZoom: 23  // <-- Pas aan naar jouw maximale zoomniveau
 	}).setView([51.7982559, 4.6795546], 16);
+	L.control.zoom({
+		position: 'topright',
+		zoomInTitle: 'Inzoomen',
+		zoomOutTitle: 'Uitzoomen',
+	}).addTo(map);
 	map.createPane('leerpark');
 	map.getPane('leerpark').style.zIndex = '650';
 
