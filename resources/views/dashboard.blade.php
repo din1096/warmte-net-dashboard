@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Energie dashboard · {{ config('app.name', 'Warmtenet') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/Grafiek.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/PieChart.js', 'resources/js/BarChart.js'])
     <script src="https://cdn.jsdelivr.net/npm/ag-charts-community/dist/umd/ag-charts-community.js"></script>
 </head>
 <body class="energy-dashboard" x-data="{ activeLayer: 'warmte', selectedPoint: 'centrale' }">
@@ -47,15 +47,19 @@
                      :style="{ width: width + 'px' }">
 
                     <aside id="info-drawer" class="info-column" aria-label="Netwerkinformatie">
-                        <body>
-                        <div id="myChart" style="width: 100%; height: 480px;"></div>
-                        <script src="resources/js/Grafiek.js"></script>
-                        <script
-                            src="https://cdn.jsdelivr.net/npm/ag-charts-community@14.3.0/dist/umd/ag-charts-community.js?t=1796120872553"
-                            crossorigin="anonymous">
-                        </script>
-                    </body>
+                        <div class="charts-row">
+                            <div class="panel">
+                                <div class="mono">Heat distribution</div>
+                                <div id="PieChart" style="width: 100%; height: 480px;"></div>
+                            </div>
+
+                            <div class="panel">
+                                <div class="mono">Generated heat</div>
+                                <div id="BarChart" style="width: 100%; height: 480px;"></div>
+                            </div>
+                        </div>
                     </aside>
+
  
                     <button type="button"
                             class="drawer-handle"

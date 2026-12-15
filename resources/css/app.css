@@ -1648,3 +1648,40 @@ aside .panel {
     .dashboard-grid .heat-drawer .info-column > .panel { grid-row: 1; }
     .dashboard-grid .heat-drawer .chart { height: 360px; }
 }
+
+
+#PieChart {
+    width: 100%;
+    max-width: 300px;
+    height: 400px; 
+    min-width: 300px;
+}
+
+#BarChart {
+    width: 100%;
+    max-width: 300px;
+    height: 400px; 
+    min-width: 300px;
+}
+
+
+
+.info-column {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 28px 16px 16px;
+    box-sizing: border-box;
+    overflow-x: hidden; /* Clips cleanly instead of squishing charts when dragging */
+}
+
+.info-column .charts-row {
+    display: grid;
+    grid-template-columns: 320px 320px; /* Fixed width per chart */
+    gap: 12px;
+    align-items: start;
+}
+
+.info-column .charts-row > .panel {
+    min-width: 0;
+    overflow: hidden;
+}

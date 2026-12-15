@@ -1,7 +1,7 @@
 const { AgCharts } = agCharts;
 
 const options = {
-container: document.getElementById("myChart"),
+container: document.getElementById("PieChart"),
 
 data:[
     { Source: "FromBuffer(s)", Amount: 110 },
