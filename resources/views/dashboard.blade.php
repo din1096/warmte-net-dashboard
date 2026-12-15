@@ -41,35 +41,22 @@
         </header>
 
         <main class="dashboard-main">
-
             <div class="dashboard-grid" x-data="heatDrawer">
                 <div class="heat-drawer"
                      :class="{ 'is-closed': width === 0, 'is-dragging': dragging, 'is-expanded': width >= maxWidth() }"
                      :style="{ width: width + 'px' }">
 
                     <aside id="info-drawer" class="info-column" aria-label="Netwerkinformatie">
-                        <div class="panel">
-                            <div class="mono">Generated heat</div>
-                            <div class="chart">
-                                <?php foreach ($bars as $i => $h) echo '<span class="' . ($i > 14 ? 'f' : '') . '" style="height:' . $h . '%"></span>'; ?>
-                            </div>
-                            <div class="mono" style="display:flex; justify-content:space-between; margin-top:8px"><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
-                        </div>
-                        <div class="panel">
-                            <div class="mono">Heat distribution</div>
-                            <div class="circle" style="background:conic-gradient(<?= implode(',', $stops) ?>)"></div>
-                            <div class="dist">
-                                <?php foreach ($parts as $i => $p): ?>
-                                    <div class="row">
-                                        <i style="background:<?= $colors[$i] ?>"></i>
-                                        <span><?= $names[$i] ?></span>
-                                        <span class="pct"><?= $p ?>%</span>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
+                        <body>
+                        <div id="myChart" style="width: 100%; height: 480px;"></div>
+                        <script src="resources/js/Grafiek.js"></script>
+                        <script
+                            src="https://cdn.jsdelivr.net/npm/ag-charts-community@14.3.0/dist/umd/ag-charts-community.js?t=1796120872553"
+                            crossorigin="anonymous">
+                        </script>
+                    </body>
                     </aside>
-
+ 
                     <button type="button"
                             class="drawer-handle"
                             aria-controls="info-drawer"
