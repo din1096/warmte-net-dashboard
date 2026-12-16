@@ -25,7 +25,21 @@
             <div class="topbar-divider"></div>
             <div class="breadcrumb"><span>Overzicht</span><span class="breadcrumb-slash">/</span><strong>Dashboard</strong><span class="breadcrumb-slash">/</span><strong> <x-nav-link href="/Upload" :active="request()->is('Upload')">Upload</x-nav-link></strong></div>
             <div class="topbar-actions">
-                <span class="connection-status"><span></span> Voorbeeldweergave</span>
+                <span class="connection-status"><span>
+                </span>
+                <form action="{{ route('database.clean') }}" method="POST" onsubmit="return confirm('Are you sure? This will delete all data in your database!');">
+                        @csrf
+                        <button type="submit" class="btn btn-danger">
+                            Clean Database
+                        </button>
+                    </form>
+
+                    @if (session('status'))
+                        <div class="alert alert-success mt-2">
+                            {{ session('status') }}
+                        </div>
+                    @endif
+                </span>
                 <div class="topbar-divider topbar-divider-small"></div>
                 <div class="user-menu">
                     <span class="user-avatar">{{ mb_substr(Auth::user()->name, 0, 1) }}</span>
