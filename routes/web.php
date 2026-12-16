@@ -4,9 +4,21 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\NetworkController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+Route::post('/clean-database', function () {
+    Schema::disableForeignKeyConstraints();
+    DB::table('model_measurements')->truncate();
+    DB::table('model_objects')->truncate();
+    DB::table('import_files')->truncate();
+    Schema::enableForeignKeyConstraints();
+    return back()->with('status', 'Tables emptied!');
+})->name('database.clean');
+
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('dashboard');
 });
 
 Route::get('/dashboard', function () {
