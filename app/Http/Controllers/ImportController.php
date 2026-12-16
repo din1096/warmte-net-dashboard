@@ -6,6 +6,7 @@ use App\Models\ImportFile;
 use App\Services\EnertransImporter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -22,6 +23,26 @@ class ImportController extends Controller
         $imports = ImportFile::latest()->take(30)->get();
 
         return view('Upload', compact('imports'));
+    }
+
+    /** Verwijdert alle geïmporteerde leiding- en netwerkdata. */
+    public function reset(Request $request)
+    {
+        $paths = ImportFile::query()
+            ->whereNotNull('path')
+            ->pluck('path');
+
+        DB::transaction(function () {
+            \App\Models\ModelMeasurement::query()->delete();
+            \App\Models\ModelObject::query()->delete();
+            ImportFile::query()->delete();
+        });
+
+        foreach ($paths as $path) {
+            Storage::disk('local')->delete($path);
+        }
+
+        return back()->with('success', 'Alle geïmporteerde leidingdata is gewist.');
     }
 
     /** Stap 1: nieuw importbestand aanmaken. */

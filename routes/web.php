@@ -21,6 +21,7 @@ Route::middleware('auth')->group(function () {
     // Upload van Enertrans/TERMIS CSV-bestanden (in stukjes, zie ImportController)
     Route::get('/Upload', [ImportController::class, 'index'])->name('upload');
     Route::post('/imports', [ImportController::class, 'start'])->name('imports.start');
+    Route::post('/imports/reset', [ImportController::class, 'reset'])->name('imports.reset');
     Route::post('/imports/{import}/chunk', [ImportController::class, 'chunk'])->name('imports.chunk');
     Route::post('/imports/{import}/process', [ImportController::class, 'process'])->name('imports.process');
 

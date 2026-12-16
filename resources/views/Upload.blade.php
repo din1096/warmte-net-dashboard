@@ -61,6 +61,16 @@
                     <button type="submit" class="submit-btn" id="upload-button">Uploaden en verwerken</button>
                 </form>
 
+                <form method="POST" action="{{ route('imports.reset') }}" class="reset-form"
+                    onsubmit="return confirm('Weet je zeker dat je alle geïmporteerde leidingdata wilt wissen?')">
+                    @csrf
+                    <button type="submit" class="reset-btn">Reset leidingdata</button>
+                </form>
+
+                @if (session('success'))
+                    <div class="msg-success reset-success">{{ session('success') }}</div>
+                @endif
+
                 <ul class="upload-list" id="upload-list" aria-live="polite"></ul>
 
                 <div class="msg-success" id="upload-done" hidden>

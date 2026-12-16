@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\ImportFile;
+use App\Models\ModelMeasurement;
+use App\Models\ModelObject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -117,5 +119,40 @@ CSV;
     {
         $this->postJson('/imports', ['filename' => 'export.csv', 'size' => 10])->assertUnauthorized();
         $this->getJson('/network')->assertUnauthorized();
+    }
+
+    public function test_reset_removes_imported_network_data(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create();
+        $import = ImportFile::create([
+            'filename' => 'export.csv',
+            'path' => 'imports/export.csv',
+            'status' => 'done',
+            'size' => 10,
+        ]);
+        Storage::disk('local')->put($import->path, 'csv-data');
+
+        $object = ModelObject::create([
+            'object_code' => 'PI_1',
+            'type' => 'TERMIS2Pipe',
+        ]);
+        ModelMeasurement::create([
+            'import_file_id' => $import->id,
+            'model_object_id' => $object->id,
+            'time' => '2026-06-22 00:00:00',
+            'attribute' => 'TSupUps',
+            'value' => 362.15,
+        ]);
+
+        $this->actingAs($user)
+            ->post('/imports/reset')
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Alle geïmporteerde leidingdata is gewist.');
+
+        $this->assertDatabaseCount('import_files', 0);
+        $this->assertDatabaseCount('model_objects', 0);
+        $this->assertDatabaseCount('model_measurements', 0);
+        Storage::disk('local')->assertMissing($import->path);
     }
 }
